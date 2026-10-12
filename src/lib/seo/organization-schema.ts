@@ -10,7 +10,7 @@ const SITELINKS = [
 function socialSameAs(): string[] {
   return [
     process.env.NEXT_PUBLIC_INSTAGRAM_URL ||
-      "https://www.instagram.com/amginternationallogistics",
+      "https://www.instagram.com/amginternationallogisticsug/",
     process.env.NEXT_PUBLIC_FACEBOOK_URL ||
       "https://www.facebook.com/amginternationallogistics",
     process.env.NEXT_PUBLIC_X_URL ||

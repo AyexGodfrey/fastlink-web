@@ -7,7 +7,7 @@ function socialLinks() {
   const email =
     process.env.NEXT_PUBLIC_CONTACT_EMAIL ||
     process.env.SALES_INBOX ||
-    "sales@amginternationallogistics.com";
+    "info@amginternationallogistics.com";
 
   return [
     {
@@ -15,7 +15,7 @@ function socialLinks() {
       label: "Instagram",
       href:
         process.env.NEXT_PUBLIC_INSTAGRAM_URL ||
-        "https://www.instagram.com/amginternationallogistics",
+        "https://www.instagram.com/amginternationallogisticsug/",
       color: "#E4405F",
     },
     {
