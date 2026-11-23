@@ -46,15 +46,20 @@ export default async function ContactPage({
               Room 321, C3 building, Wanda Office Area, Baiyun District,
               Guangzhou, China
             </p>
+            <p className="mt-1 text-sm leading-relaxed text-[color:var(--muted)]">
+              广州市白云区云城西路万达写字楼C区C3栋321
+            </p>
             <p className="mt-2 text-sm text-[color:var(--navy)]">
-              LIN BING · +86 136 6053 4638
+              <a href="weixin://dl/chat?TOP-134" className="hover:underline">
+                {tf("wechat")} · {tf("wechatContact")}
+              </a>
             </p>
             <iframe
               title="China office map"
               className="mt-4 h-48 w-full rounded-xl border-0 grayscale"
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
-              src="https://www.google.com/maps?q=Wanda+Office+Area+Baiyun+Guangzhou&output=embed"
+              src="https://www.google.com/maps?q=%E5%B9%BF%E5%B7%9E%E5%B8%82%E7%99%BD%E4%BA%91%E5%8C%BA%E4%BA%91%E5%9F%8E%E8%A5%BF%E8%B7%AF%E4%B8%87%E8%BE%BE%E5%86%99%E5%AD%97%E6%A5%BCC%E5%8C%BAC3%E6%A0%8B321&output=embed"
             />
           </div>
           <div className="rounded-xl bg-white p-6 shadow-[0_10px_40px_rgba(15,45,74,0.06)]">

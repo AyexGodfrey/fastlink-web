@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { ImportCostResult } from "@/lib/amgims";
 import { FreightModeSelect } from "@/components/forms/FreightModeSelect";
@@ -19,6 +19,10 @@ import {
 import { trackEvent } from "@/lib/analytics";
 
 const LEAD_STORAGE_KEY = "amg-import-cost-lead";
+/** Delay before live classify while typing (ms). */
+const HS_CLASSIFY_DEBOUNCE_MS = 400;
+/** Skip classify until description is long enough to be useful. */
+const HS_CLASSIFY_MIN_CHARS = 3;
 
 type SavedLead = {
   name: string;
@@ -101,21 +105,40 @@ export function CalculatePanel() {
       Array<{ hsCode: string; description: string; confidence: number }>
     >
   >({});
+  const classifyTimers = useRef<
+    Record<string, ReturnType<typeof setTimeout> | undefined>
+  >({});
+  const classifySeq = useRef<Record<string, number>>({});
+  const productsRef = useRef(products);
+  productsRef.current = products;
+
+  useEffect(() => {
+    const timers = classifyTimers.current;
+    return () => {
+      for (const id of Object.keys(timers)) {
+        const t = timers[id];
+        if (t) clearTimeout(t);
+      }
+    };
+  }, []);
 
   async function suggestHsForProduct(
     productId: string,
     descriptionOverride?: string,
+    opts?: { autoAccept?: boolean },
   ) {
-    const product = products.find((p) => p.id === productId);
+    const product = productsRef.current.find((p) => p.id === productId);
     const description = (
       descriptionOverride ??
       product?.description ??
       ""
     ).trim();
-    if (!description) {
+    if (!description || description.length < HS_CLASSIFY_MIN_CHARS) {
       setHsSuggestions((prev) => ({ ...prev, [productId]: [] }));
       return;
     }
+    const seq = (classifySeq.current[productId] || 0) + 1;
+    classifySeq.current[productId] = seq;
     try {
       const res = await fetch("/api/hs-classify", {
         method: "POST",
@@ -126,6 +149,7 @@ export function CalculatePanel() {
         }),
       });
       const json = await res.json();
+      if (classifySeq.current[productId] !== seq) return;
       if (!res.ok) return;
       const data = json.data as {
         autoAccepted?: boolean;
@@ -143,13 +167,43 @@ export function CalculatePanel() {
         ...prev,
         [productId]: candidates,
       }));
-      const currentHs = product?.hsCode?.trim() || "";
-      if (data.autoAccepted && data.suggestedHSCode && !currentHs) {
+      const currentHs =
+        productsRef.current.find((p) => p.id === productId)?.hsCode?.trim() ||
+        "";
+      if (
+        opts?.autoAccept !== false &&
+        data.autoAccepted &&
+        data.suggestedHSCode &&
+        !currentHs
+      ) {
         updateProduct(productId, { hsCode: data.suggestedHSCode });
       }
     } catch {
-      /* ignore classify failures on blur */
+      /* ignore classify failures — typing/blur are best-effort */
     }
+  }
+
+  function scheduleSuggestHs(productId: string, description: string) {
+    const existing = classifyTimers.current[productId];
+    if (existing) clearTimeout(existing);
+    const trimmed = description.trim();
+    if (!trimmed || trimmed.length < HS_CLASSIFY_MIN_CHARS) {
+      classifySeq.current[productId] =
+        (classifySeq.current[productId] || 0) + 1;
+      setHsSuggestions((prev) => ({ ...prev, [productId]: [] }));
+      return;
+    }
+    classifyTimers.current[productId] = setTimeout(() => {
+      classifyTimers.current[productId] = undefined;
+      void suggestHsForProduct(productId, description, { autoAccept: false });
+    }, HS_CLASSIFY_DEBOUNCE_MS);
+  }
+
+  function flushSuggestHs(productId: string, description: string) {
+    const existing = classifyTimers.current[productId];
+    if (existing) clearTimeout(existing);
+    classifyTimers.current[productId] = undefined;
+    void suggestHsForProduct(productId, description, { autoAccept: true });
   }
 
   async function chooseHs(
@@ -157,7 +211,11 @@ export function CalculatePanel() {
     hsCode: string,
     confidence?: number,
   ) {
-    const product = products.find((p) => p.id === productId);
+    const existing = classifyTimers.current[productId];
+    if (existing) clearTimeout(existing);
+    classifyTimers.current[productId] = undefined;
+    classifySeq.current[productId] = (classifySeq.current[productId] || 0) + 1;
+    const product = productsRef.current.find((p) => p.id === productId);
     const previousHs = product?.hsCode?.trim() || undefined;
     const suggestedFromList =
       hsSuggestions[productId]?.[0]?.hsCode || previousHs;
@@ -183,7 +241,7 @@ export function CalculatePanel() {
 
   function onDescriptionChange(productId: string, value: string) {
     updateProduct(productId, { description: value, hsCode: "" });
-    setHsSuggestions((prev) => ({ ...prev, [productId]: [] }));
+    scheduleSuggestHs(productId, value);
   }
 
   const [cargoPayload, setCargoPayload] = useState<Record<string, unknown> | null>(
@@ -675,12 +733,12 @@ export function CalculatePanel() {
                   value={p.description}
                   onChange={(e) => onDescriptionChange(p.id, e.target.value)}
                   onBlur={(e) => {
-                    void suggestHsForProduct(p.id, e.currentTarget.value);
+                    flushSuggestHs(p.id, e.currentTarget.value);
                   }}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
                       e.preventDefault();
-                      void suggestHsForProduct(p.id, e.currentTarget.value);
+                      flushSuggestHs(p.id, e.currentTarget.value);
                       (
                         e.currentTarget
                           .closest(".grid")

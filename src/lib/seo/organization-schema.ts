@@ -58,7 +58,7 @@ export function buildOrganizationWebsiteJsonLd(locale: string) {
           {
             "@type": "PostalAddress",
             streetAddress:
-              "Room 321, C3 building, Wanda Office Area, Baiyun District",
+              "Room 321, C3 building, Wanda Office Area, Baiyun District / 广州市白云区云城西路万达写字楼C区C3栋321",
             addressLocality: "Guangzhou",
             addressCountry: "CN",
           },

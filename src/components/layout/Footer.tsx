@@ -49,6 +49,12 @@ function socialLinks() {
       color: "#EA4335",
     },
     {
+      key: "wechat",
+      label: "WeChat",
+      href: "weixin://dl/chat?TOP-134",
+      color: "#07C160",
+    },
+    {
       key: "whatsapp",
       label: "WhatsApp",
       href: `https://wa.me/${wa}`,
@@ -100,6 +106,13 @@ function SocialIcon({ name }: { name: string }) {
       return (
         <svg {...common}>
           <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3V9zm7 0h3.8v1.7h.1c.5-1 1.8-2.1 3.8-2.1 4 0 4.8 2.6 4.8 6V21h-4v-5.3c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9V21H10V9z" />
+        </svg>
+      );
+    case "wechat":
+      return (
+        <svg {...common}>
+          <path d="M9.5 3.5C5.4 3.5 2 6.3 2 9.8c0 2 1.2 3.8 3.1 5l-.7 2.2 2.5-1.3c.8.2 1.6.4 2.6.4.3 0 .6 0 .9-.1-.2-.5-.3-1.1-.3-1.7 0-3.2 3-5.8 6.7-5.8.2 0 .4 0 .6.1C16.6 5.4 13.4 3.5 9.5 3.5zm-2.2 3.4a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8zm4.4 0a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8z" />
+          <path d="M22 14.2c0-2.7-2.6-4.9-5.8-4.9s-5.8 2.2-5.8 4.9 2.6 4.9 5.8 4.9c.7 0 1.3-.1 1.9-.3l2 .9-.6-1.8c1.5-.9 2.5-2.2 2.5-3.7zm-7.6-.7a.7.7 0 1 1 0-1.4.7.7 0 0 1 0 1.4zm3.6 0a.7.7 0 1 1 0-1.4.7.7 0 0 1 0 1.4z" />
         </svg>
       );
     case "whatsapp":
@@ -185,7 +198,15 @@ export async function Footer() {
                 Room 321, C3 building, Wanda Office Area, Baiyun District,
                 Guangzhou, China
               </p>
-              <p className="mt-1">LIN BING · +86 136 6053 4638</p>
+              <p className="mt-1">广州市白云区云城西路万达写字楼C区C3栋321</p>
+              <p className="mt-1">
+                <a
+                  href="weixin://dl/chat?TOP-134"
+                  className="hover:text-white"
+                >
+                  {t("wechat")} · {t("wechatContact")}
+                </a>
+              </p>
             </div>
             <div>
               <div className="font-semibold text-[color:var(--gold-soft)]">
@@ -243,9 +264,19 @@ export async function Footer() {
                 <a
                   key={s.key}
                   href={s.href}
-                  target={s.key === "gmail" ? undefined : "_blank"}
-                  rel={s.key === "gmail" ? undefined : "noreferrer"}
-                  aria-label={s.label}
+                  target={
+                    s.key === "gmail" || s.key === "wechat" ? undefined : "_blank"
+                  }
+                  rel={
+                    s.key === "gmail" || s.key === "wechat"
+                      ? undefined
+                      : "noreferrer"
+                  }
+                  aria-label={
+                    s.key === "wechat"
+                      ? `${s.label}, ${t("wechatContact")}`
+                      : s.label
+                  }
                   data-analytics="social_click"
                   data-analytics-label={s.label}
                   className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
