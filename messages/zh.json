@@ -103,6 +103,7 @@
     "clearanceLabel": "清关费",
     "customsDutyLabel": "关税",
     "taxesLabel": "税费（估算）",
+    "allTaxesIncluded": "税费已含",
     "transitLabel": "时效",
     "fxRate": "所用汇率",
     "fxRateValue": "1 {from} = {rate} {to}",

@@ -147,6 +147,18 @@ function round3(n: number) {
   return Math.round(n * 1000) / 1000;
 }
 
+export function isAirMode(mode: string) {
+  const m = (mode || "").toUpperCase().replace(/[()\s-]+/g, "_");
+  return (
+    m === "AIR" ||
+    m === "AIR_NORMAL" ||
+    m === "AIR_EXPRESS" ||
+    m === "AIRFREIGHT" ||
+    m === "EXPRESS" ||
+    m.includes("AIR")
+  );
+}
+
 export function isSeaMode(mode: string) {
   return /SEA/i.test(mode);
 }

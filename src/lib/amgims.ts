@@ -137,6 +137,9 @@ export type ImportCostResult = {
     amount: number;
   }>;
   disclaimer: string;
+  /** Air card rate is tax-inclusive — no separate duty/tax lines. */
+  taxesIncluded?: boolean;
+  taxNote?: string | null;
   hsCode?: string | null;
   hsDescription?: string | null;
 };

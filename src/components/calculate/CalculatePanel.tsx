@@ -7,6 +7,7 @@ import { FreightModeSelect } from "@/components/forms/FreightModeSelect";
 import {
   aggregateGroup,
   groupProductsByHs,
+  isAirMode,
   isSeaMode,
   sumImportResults,
 } from "@/lib/import-docs/aggregateProducts";
@@ -270,6 +271,8 @@ export function CalculatePanel() {
   }, []);
 
   const sea = isSeaMode(mode);
+  const air = isAirMode(mode);
+  const taxesIncluded = result?.taxesIncluded === true;
   const totalCbm = useMemo(
     () => products.reduce((s, p) => s + totalCbmForLine(p), 0),
     [products],
@@ -421,11 +424,13 @@ export function CalculatePanel() {
       }
     }
 
-    const taxExemption = fullyTaxExempt
-      ? "FULLY_EXEMPT"
-      : vatExempt
-        ? "VAT_EXEMPT"
-        : "NONE";
+    const taxExemption = air
+      ? "NONE"
+      : fullyTaxExempt
+        ? "FULLY_EXEMPT"
+        : vatExempt
+          ? "VAT_EXEMPT"
+          : "NONE";
 
     const shared = {
       mode,
@@ -651,30 +656,34 @@ export function CalculatePanel() {
               />
               {tf("insurance")}
             </label>
-            <label className="inline-flex items-center gap-2 text-xs text-[color:var(--navy)]">
-              <input
-                type="checkbox"
-                checked={vatExempt}
-                onChange={(e) => {
-                  const on = e.target.checked;
-                  setVatExempt(on);
-                  if (on) setFullyTaxExempt(false);
-                }}
-              />
-              {tf("vatExempt")}
-            </label>
-            <label className="inline-flex items-center gap-2 text-xs text-[color:var(--navy)]">
-              <input
-                type="checkbox"
-                checked={fullyTaxExempt}
-                onChange={(e) => {
-                  const on = e.target.checked;
-                  setFullyTaxExempt(on);
-                  if (on) setVatExempt(false);
-                }}
-              />
-              {tf("fullyTaxExempt")}
-            </label>
+            {!air ? (
+              <>
+                <label className="inline-flex items-center gap-2 text-xs text-[color:var(--navy)]">
+                  <input
+                    type="checkbox"
+                    checked={vatExempt}
+                    onChange={(e) => {
+                      const on = e.target.checked;
+                      setVatExempt(on);
+                      if (on) setFullyTaxExempt(false);
+                    }}
+                  />
+                  {tf("vatExempt")}
+                </label>
+                <label className="inline-flex items-center gap-2 text-xs text-[color:var(--navy)]">
+                  <input
+                    type="checkbox"
+                    checked={fullyTaxExempt}
+                    onChange={(e) => {
+                      const on = e.target.checked;
+                      setFullyTaxExempt(on);
+                      if (on) setVatExempt(false);
+                    }}
+                  />
+                  {tf("fullyTaxExempt")}
+                </label>
+              </>
+            ) : null}
             {sea ? (
               <p className="ml-auto text-xs text-[color:var(--navy)]">
                 {t("seaCbmHint")}{" "}
@@ -1048,41 +1057,49 @@ export function CalculatePanel() {
                   </dd>
                 </div>
               ))}
-              <div className="border-b border-[color:var(--line)] pb-1">
-                <button
-                  type="button"
-                  className="flex w-full items-center justify-between gap-4 text-left"
-                  onClick={() => setTaxesOpen((v) => !v)}
-                  aria-expanded={taxesOpen}
-                >
-                  <dt className="flex items-center gap-1.5">
-                    <span aria-hidden>{taxesOpen ? "▾" : "▸"}</span>
-                    {t("taxesLabel")}
-                  </dt>
-                  <dd>
-                    {result.currency}{" "}
-                    {(
-                      result.estimatedTaxes + result.estimatedCustomsDuty
-                    ).toLocaleString()}
-                  </dd>
-                </button>
-                {taxesOpen && taxLines.length > 0 ? (
-                  <ul className="mt-1.5 space-y-1 pl-4 text-xs text-[color:var(--muted)]">
-                    {taxLines.map((l, i) => (
-                      <li
-                        key={`${l.chargeType}-${l.description}-${i}`}
-                        className="flex justify-between gap-4"
-                      >
-                        <span>{l.description}</span>
-                        <span>
-                          {result.currency} {l.amount.toLocaleString()}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-              </div>
-              {missingProductValue ? (
+              {taxesIncluded ? (
+                <div className="border-b border-[color:var(--line)] pb-1">
+                  <p className="text-sm font-medium text-[color:var(--navy)]">
+                    {result.taxNote?.trim() || t("allTaxesIncluded")}
+                  </p>
+                </div>
+              ) : (
+                <div className="border-b border-[color:var(--line)] pb-1">
+                  <button
+                    type="button"
+                    className="flex w-full items-center justify-between gap-4 text-left"
+                    onClick={() => setTaxesOpen((v) => !v)}
+                    aria-expanded={taxesOpen}
+                  >
+                    <dt className="flex items-center gap-1.5">
+                      <span aria-hidden>{taxesOpen ? "▾" : "▸"}</span>
+                      {t("taxesLabel")}
+                    </dt>
+                    <dd>
+                      {result.currency}{" "}
+                      {(
+                        result.estimatedTaxes + result.estimatedCustomsDuty
+                      ).toLocaleString()}
+                    </dd>
+                  </button>
+                  {taxesOpen && taxLines.length > 0 ? (
+                    <ul className="mt-1.5 space-y-1 pl-4 text-xs text-[color:var(--muted)]">
+                      {taxLines.map((l, i) => (
+                        <li
+                          key={`${l.chargeType}-${l.description}-${i}`}
+                          className="flex justify-between gap-4"
+                        >
+                          <span>{l.description}</span>
+                          <span>
+                            {result.currency} {l.amount.toLocaleString()}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </div>
+              )}
+              {!taxesIncluded && missingProductValue ? (
                 <p className="text-sm font-medium text-red-700">
                   {t("productValueTaxNote")}
                 </p>
