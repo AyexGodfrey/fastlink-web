@@ -131,6 +131,10 @@ export function sumImportResults(results: ImportCostResult[]): ImportCostResult 
     cif: round2(results.reduce((s, r) => s + r.cif, 0)),
     lines,
     disclaimer: first.disclaimer,
+    taxesIncluded: results.every((r) => r.taxesIncluded === true),
+    taxNote: results.every((r) => r.taxesIncluded === true)
+      ? first.taxNote ?? "Taxes - all inclusive"
+      : null,
     hsCode: results.length === 1 ? first.hsCode : null,
     hsDescription: results.length === 1 ? first.hsDescription : null,
     cbm: round3(results.reduce((s, r) => s + (r.cbm || 0), 0)),

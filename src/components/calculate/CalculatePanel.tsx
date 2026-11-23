@@ -272,7 +272,8 @@ export function CalculatePanel() {
 
   const sea = isSeaMode(mode);
   const air = isAirMode(mode);
-  const taxesIncluded = result?.taxesIncluded === true;
+  const taxesIncluded =
+    result?.taxesIncluded === true || (result != null && air);
   const totalCbm = useMemo(
     () => products.reduce((s, p) => s + totalCbmForLine(p), 0),
     [products],
@@ -1058,10 +1059,9 @@ export function CalculatePanel() {
                 </div>
               ))}
               {taxesIncluded ? (
-                <div className="border-b border-[color:var(--line)] pb-1">
-                  <p className="text-sm font-medium text-[color:var(--navy)]">
-                    {result.taxNote?.trim() || t("allTaxesIncluded")}
-                  </p>
+                <div className="flex justify-between gap-4 border-b border-[color:var(--line)] pb-1">
+                  <dt>{t("allTaxesIncluded")}</dt>
+                  <dd className="text-[color:var(--muted)]">—</dd>
                 </div>
               ) : (
                 <div className="border-b border-[color:var(--line)] pb-1">

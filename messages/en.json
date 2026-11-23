@@ -103,7 +103,7 @@
     "clearanceLabel": "Customs clearance",
     "customsDutyLabel": "Customs duty",
     "taxesLabel": "Taxes (estimated)",
-    "allTaxesIncluded": "All taxes Included",
+    "allTaxesIncluded": "Taxes - all inclusive",
     "transitLabel": "Transit",
     "fxRate": "Used FX rate",
     "fxRateValue": "1 {from} = {rate} {to}",
