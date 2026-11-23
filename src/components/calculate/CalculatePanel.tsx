@@ -1060,8 +1060,8 @@ export function CalculatePanel() {
               ))}
               {taxesIncluded ? (
                 <div className="flex justify-between gap-4 border-b border-[color:var(--line)] pb-1">
-                  <dt>{t("allTaxesIncluded")}</dt>
-                  <dd className="text-[color:var(--muted)]">—</dd>
+                  <dt>{t("taxesLabelShort")}</dt>
+                  <dd>{t("taxesIncludedValue")}</dd>
                 </div>
               ) : (
                 <div className="border-b border-[color:var(--line)] pb-1">
