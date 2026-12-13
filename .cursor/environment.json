@@ -1,0 +1,10 @@
+{
+  "install": "[ ! -d '/agent/repos/fastlink-web' ] || cd '/agent/repos/fastlink-web' || exit $?\nnpm ci --legacy-peer-deps",
+  "start": "[ ! -d '/agent/repos/fastlink-web' ] || cd '/agent/repos/fastlink-web' || exit $?\nif (echo >/dev/tcp/127.0.0.1/3200) >/dev/null 2>&1; then\n  exit 0\nfi\nexec npm run dev -- --hostname 0.0.0.0",
+  "ports": [
+    {
+      "name": "web",
+      "port": 3200
+    }
+  ]
+}
